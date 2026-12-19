@@ -130,6 +130,13 @@ form { display: grid; gap: 18px; padding: 24px 22px calc(24px + env(safe-area-in
 [hidden] { display: none !important; }
 #mbox { display: grid; gap: 18px; }
 #mtip { margin-top: 0; }
+#msel { display: grid; gap: 12px; }
+#msel:empty { display: none; }
+#msel .hint { margin: 0; min-height: 0; }
+.mrow { border: 2px solid var(--line); border-radius: 16px; padding: 6px 14px 14px; }
+.mrow b { font-size: 20px; }
+.chips button { border: 2px solid #8ba3b5; border-radius: 12px; padding: 10px 14px; font-size: 18px; font-weight: 500; }
+.chips button:hover { border-color: var(--ink); }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; }
 .switch { display: flex; align-items: center; gap: 14px; min-height: 48px; font-size: 20px; font-weight: 500; position: relative; cursor: pointer; }
 .switch input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
@@ -163,7 +170,21 @@ legend { font-size: 17px; font-weight: 500; padding: 0 0 8px; }
 
 #toast { position: fixed; z-index: 50; inset-inline: 16px; top: calc(16px + env(safe-area-inset-top)); margin: auto; max-width: 460px; background: var(--ink); color: #fff; padding: 16px 20px; border-radius: 16px; font-size: 19px; font-weight: 500; text-align: center; transform: translateY(-180%); transition: transform .4s cubic-bezier(.2, 1.2, .4, 1); pointer-events: none; }
 #toast.on { transform: none; }
-.load { min-height: 100dvh; background: var(--sky); }
+
+/* ---------- מסך טעינה ---------- */
+#splash { position: fixed; inset: 0; z-index: 40; background: var(--sky); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; padding: 24px; text-align: center; transition: opacity .55s ease, visibility .55s; }
+#splash svg { width: min(74vw, 320px); transition: transform .55s cubic-bezier(.5, 0, .8, .5); }
+#splash p { font-size: 23px; font-weight: 600; max-width: 22ch; text-wrap: balance; }
+#splash.bye { opacity: 0; visibility: hidden; }
+#splash.bye svg { transform: scale(1.7); }
+.spin { animation: spin 26s linear infinite; }
+.sp { animation: bloom 4.2s cubic-bezier(.3, 1.4, .5, 1) infinite both; }
+.dots i { font-style: normal; animation: dot 1.4s infinite both; }
+.dots i:nth-child(2) { animation-delay: .2s; }
+.dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bloom { 0% { transform: scale(0); } 14%, 66% { transform: scale(1); } 80%, 100% { transform: scale(0); } }
+@keyframes dot { 0%, 100% { opacity: .15; } 40% { opacity: 1; } }
 
 @media (max-width: 350px) { .two { grid-template-columns: 1fr; } .main-btn { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) {
@@ -172,6 +193,20 @@ legend { font-size: 17px; font-weight: 500; padding: 0 0 8px; }
 </style>
 </head>
 <body>
+<div id="splash" role="status">
+<svg viewBox="-200 -200 400 400" aria-hidden="true"><g class="spin"><g fill="#3c8f58"><path transform="rotate(9)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(27)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(45)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(63)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(81)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(99)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(117)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(135)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(153)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(171)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(189)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(207)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(225)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(243)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(261)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(279)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(297)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(315)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(333)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/><path transform="rotate(351)" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/></g><g fill="#f7b500" stroke="#d08e00" stroke-width="1.5"><g transform="rotate(0)"><path class="sp" style="animation-delay:0ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(18)"><path class="sp" style="animation-delay:75ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(36)"><path class="sp" style="animation-delay:150ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(54)"><path class="sp" style="animation-delay:225ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(72)"><path class="sp" style="animation-delay:300ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(90)"><path class="sp" style="animation-delay:375ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(108)"><path class="sp" style="animation-delay:450ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(126)"><path class="sp" style="animation-delay:525ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(144)"><path class="sp" style="animation-delay:600ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(162)"><path class="sp" style="animation-delay:675ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(180)"><path class="sp" style="animation-delay:750ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(198)"><path class="sp" style="animation-delay:825ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(216)"><path class="sp" style="animation-delay:900ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(234)"><path class="sp" style="animation-delay:975ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(252)"><path class="sp" style="animation-delay:1050ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(270)"><path class="sp" style="animation-delay:1125ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(288)"><path class="sp" style="animation-delay:1200ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(306)"><path class="sp" style="animation-delay:1275ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(324)"><path class="sp" style="animation-delay:1350ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g><g transform="rotate(342)"><path class="sp" style="animation-delay:1425ms" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g></g><circle r="110" fill="#43261a"/><g fill="#8a5a2e"><circle cx="-11.9" cy="-2.1" r="2.0"/><circle cx="11.4" cy="-7.3" r="2.4"/><circle cx="-3.8" cy="14.3" r="1.6"/><circle cx="-7.4" cy="-14.2" r="2.0"/><circle cx="16.1" cy="5.9" r="2.4"/><circle cx="-16.8" cy="6.9" r="1.6"/><circle cx="8.1" cy="-17.3" r="2.0"/><circle cx="6.0" cy="19.1" r="2.4"/><circle cx="-18.1" cy="-10.5" r="1.6"/><circle cx="21.3" cy="-4.7" r="2.0"/><circle cx="-13.0" cy="18.5" r="2.4"/><circle cx="-3.0" cy="-23.2" r="1.6"/><circle cx="18.5" cy="15.6" r="2.0"/><circle cx="-24.9" cy="1.0" r="2.4"/><circle cx="18.2" cy="-18.1" r="1.6"/><circle cx="-1.2" cy="26.3" r="2.0"/><circle cx="-17.3" cy="-20.8" r="2.4"/><circle cx="27.5" cy="3.7" r="1.6"/><circle cx="-23.3" cy="16.2" r="2.0"/><circle cx="6.4" cy="-28.3" r="2.4"/><circle cx="14.7" cy="25.7" r="1.6"/><circle cx="-28.8" cy="-9.2" r="2.0"/><circle cx="28.0" cy="-12.9" r="2.4"/><circle cx="-12.1" cy="29.0" r="1.6"/><circle cx="-10.8" cy="-30.1" r="2.0"/><circle cx="28.8" cy="15.2" r="2.4"/><circle cx="-32.0" cy="8.4" r="1.6"/><circle cx="18.2" cy="-28.3" r="2.0"/><circle cx="5.8" cy="33.7" r="2.4"/><circle cx="-27.5" cy="-21.3" r="1.6"/><circle cx="35.2" cy="-2.9" r="2.0"/><circle cx="-24.3" cy="26.3" r="2.4"/><circle cx="0.2" cy="-36.3" r="1.6"/><circle cx="24.7" cy="27.3" r="2.0"/><circle cx="-37.1" cy="-3.4" r="2.4"/><circle cx="30.1" cy="-22.8" r="1.6"/><circle cx="-6.8" cy="37.6" r="2.0"/><circle cx="-20.6" cy="-32.8" r="2.4"/><circle cx="37.8" cy="10.4" r="1.6"/><circle cx="-35.3" cy="18.1" r="2.0"/><circle cx="13.9" cy="-37.6" r="2.4"/><circle cx="15.3" cy="37.6" r="1.6"/><circle cx="-37.1" cy="-17.6" r="2.0"/><circle cx="39.6" cy="-12.2" r="2.4"/><circle cx="-21.2" cy="36.2" r="1.6"/><circle cx="-8.9" cy="-41.4" r="2.0"/><circle cx="34.9" cy="24.8" r="2.4"/><circle cx="-42.9" cy="5.4" r="1.6"/><circle cx="28.3" cy="-33.2" r="2.0"/><circle cx="1.6" cy="44.0" r="2.4"/><circle cx="-31.2" cy="-31.7" r="1.6"/><circle cx="44.8" cy="2.3" r="2.0"/><circle cx="-34.9" cy="28.8" r="2.4"/><circle cx="6.3" cy="-45.2" r="1.6"/><circle cx="26.1" cy="37.9" r="2.0"/><circle cx="-45.3" cy="-10.4" r="2.4"/><circle cx="40.8" cy="-23.1" r="1.6"/><circle cx="-14.6" cy="44.9" r="2.0"/><circle cx="-19.8" cy="-43.3" r="2.4"/><circle cx="44.2" cy="18.7" r="1.6"/><circle cx="-45.6" cy="16.2" r="2.0"/><circle cx="22.9" cy="-43.1" r="2.4"/><circle cx="12.3" cy="47.6" r="1.6"/><circle cx="-41.5" cy="-27.0" r="2.0"/><circle cx="49.2" cy="-8.2" r="2.4"/><circle cx="-31.0" cy="39.6" r="1.6"/><circle cx="-3.9" cy="-50.5" r="2.0"/><circle cx="37.3" cy="34.8" r="2.4"/><circle cx="-51.3" cy="-0.5" r="1.6"/><circle cx="38.4" cy="-34.6" r="2.0"/><circle cx="-5.0" cy="51.8" r="2.4"/><circle cx="-31.5" cy="-41.9" r="1.6"/><circle cx="51.8" cy="9.7" r="2.0"/><circle cx="-45.1" cy="28.1" r="2.4"/><circle cx="14.4" cy="-51.5" r="1.6"/><circle cx="24.3" cy="48.0" r="2.0"/><circle cx="-50.7" cy="-19.0" r="2.4"/><circle cx="50.5" cy="-20.3" r="1.6"/><circle cx="-23.7" cy="49.4" r="2.0"/><circle cx="-16.0" cy="-52.7" r="2.4"/><circle cx="47.7" cy="28.3" r="1.6"/><circle cx="-54.6" cy="11.5" r="2.0"/><circle cx="32.7" cy="-45.6" r="2.4"/><circle cx="6.7" cy="56.0" r="1.6"/><circle cx="-43.0" cy="-37.0" r="2.0"/><circle cx="57.0" cy="-1.8" r="2.4"/><circle cx="-41.1" cy="40.1" r="1.6"/><circle cx="3.2" cy="-57.6" r="2.0"/><circle cx="36.8" cy="44.9" r="2.4"/><circle cx="-57.7" cy="-8.3" r="1.6"/><circle cx="48.5" cy="-33.0" r="2.0"/><circle cx="-13.5" cy="57.4" r="2.4"/><circle cx="-29.0" cy="-51.7" r="1.6"/><circle cx="56.6" cy="18.6" r="2.0"/><circle cx="-54.6" cy="24.6" r="2.4"/><circle cx="23.8" cy="-55.3" r="1.6"/><circle cx="19.9" cy="57.1" r="2.0"/><circle cx="-53.6" cy="-28.8" r="2.4"/><circle cx="59.2" cy="-15.0" r="1.6"/><circle cx="-33.7" cy="51.3" r="2.0"/><circle cx="-9.9" cy="-60.9" r="2.4"/><circle cx="48.7" cy="38.4" r="1.6"/><circle cx="-62.1" cy="4.6" r="2.0"/><circle cx="42.9" cy="-45.5" r="2.4"/><circle cx="-0.9" cy="62.9" r="1.6"/><circle cx="-42.0" cy="-47.2" r="2.0"/><circle cx="63.1" cy="6.4" r="2.4"/><circle cx="-51.1" cy="38.1" r="1.6"/><circle cx="12.1" cy="-62.9" r="2.0"/><circle cx="33.7" cy="54.8" r="2.4"/><circle cx="-62.1" cy="-17.7" r="1.6"/><circle cx="58.0" cy="-29.1" r="2.0"/><circle cx="-23.2" cy="60.9" r="2.4"/><circle cx="-24.1" cy="-60.8" r="1.6"/><circle cx="59.1" cy="28.7" r="2.0"/><circle cx="-63.2" cy="18.9" r="2.4"/><circle cx="34.0" cy="-56.9" r="1.6"/><circle cx="13.4" cy="65.2" r="2.0"/><circle cx="-54.1" cy="-39.2" r="2.4"/><circle cx="66.7" cy="-7.7" r="1.6"/><circle cx="-44.1" cy="50.9" r="2.0"/><circle cx="-1.8" cy="-67.6" r="2.4"/><circle cx="47.2" cy="48.8" r="1.6"/><circle cx="-68.1" cy="-4.1" r="2.0"/><circle cx="53.2" cy="-43.1" r="2.4"/><circle cx="-10.1" cy="68.0" r="1.6"/><circle cx="-38.6" cy="-57.2" r="2.0"/><circle cx="67.3" cy="16.2" r="2.4"/><circle cx="-60.8" cy="33.7" r="1.6"/><circle cx="22.1" cy="-66.2" r="2.0"/><circle cx="28.5" cy="64.0" r="2.4"/><circle cx="-64.5" cy="-28.1" r="1.6"/><circle cx="66.7" cy="-22.9" r="2.0"/><circle cx="-33.8" cy="62.2" r="2.4"/><circle cx="-17.1" cy="-69.0" r="1.6"/><circle cx="59.4" cy="39.4" r="2.0"/><circle cx="-70.7" cy="11.1" r="2.4"/><circle cx="44.8" cy="-56.2" r="1.6"/><circle cx="4.9" cy="71.9" r="2.0"/><circle cx="-52.4" cy="-49.9" r="2.4"/><circle cx="72.6" cy="1.4" r="1.6"/><circle cx="-54.6" cy="48.2" r="2.0"/><circle cx="7.8" cy="-72.7" r="2.4"/><circle cx="43.5" cy="59.1" r="1.6"/><circle cx="-72.2" cy="-14.2" r="2.0"/><circle cx="63.1" cy="-38.4" r="2.4"/><circle cx="-20.6" cy="71.2" r="1.6"/><circle cx="-33.0" cy="-66.6" r="2.0"/><circle cx="69.6" cy="26.9" r="2.4"/><circle cx="-69.7" cy="27.2" r="1.6"/><circle cx="33.1" cy="-67.4" r="2.0"/><circle cx="21.2" cy="72.3" r="2.4"/><circle cx="-64.6" cy="-39.1" r="1.6"/><circle cx="74.3" cy="-14.9" r="2.0"/><circle cx="-44.9" cy="61.4" r="2.4"/><circle cx="-8.4" cy="-75.8" r="1.6"/><circle cx="57.6" cy="50.4" r="2.0"/><circle cx="-76.7" cy="1.7" r="2.4"/><circle cx="55.6" cy="-53.3" r="1.6"/><circle cx="-5.0" cy="77.1" r="2.0"/><circle cx="-48.5" cy="-60.4" r="2.4"/><circle cx="76.8" cy="11.8" r="1.6"/><circle cx="-64.8" cy="43.3" r="2.0"/><circle cx="18.6" cy="-75.9" r="2.4"/><circle cx="37.7" cy="68.8" r="1.6"/><circle cx="-74.5" cy="-25.3" r="2.0"/><circle cx="72.2" cy="-31.7" r="2.4"/><circle cx="-31.9" cy="72.4" r="1.6"/><circle cx="-25.4" cy="-75.2" r="2.0"/><circle cx="69.7" cy="38.3" r="2.4"/><circle cx="-77.5" cy="18.9" r="1.6"/><circle cx="44.6" cy="-66.5" r="2.0"/><circle cx="12.1" cy="79.3" r="2.4"/><circle cx="-62.7" cy="-50.5" r="1.6"/><circle cx="80.6" cy="-5.1" r="2.0"/><circle cx="-56.1" cy="58.4" r="2.4"/><circle cx="1.9" cy="-81.1" r="1.6"/><circle cx="53.5" cy="61.3" r="2.0"/><circle cx="-81.1" cy="-9.1" r="2.4"/><circle cx="66.1" cy="-48.2" r="1.6"/><circle cx="-16.2" cy="80.4" r="2.0"/><circle cx="-42.5" cy="-70.5" r="2.4"/><circle cx="79.2" cy="23.3" r="1.6"/><circle cx="-74.3" cy="36.4" r="2.0"/><circle cx="30.3" cy="-77.2" r="2.4"/><circle cx="29.9" cy="77.6" r="1.6"/><circle cx="-74.7" cy="-37.1" r="2.0"/><circle cx="80.4" cy="-23.1" r="2.4"/><circle cx="-43.7" cy="71.5" r="1.6"/><circle cx="-16.1" cy="-82.5" r="2.0"/><circle cx="67.8" cy="50.1" r="2.4"/><circle cx="-84.0" cy="8.9" r="1.6"/><circle cx="56.1" cy="-63.5" r="2.0"/><circle cx="1.5" cy="84.9" r="2.4"/><circle cx="-58.6" cy="-61.8" r="1.6"/><circle cx="85.1" cy="6.0" r="2.0"/><circle cx="-67.0" cy="53.2" r="2.4"/><circle cx="13.5" cy="-84.7" r="1.6"/><circle cx="47.4" cy="71.7" r="2.0"/><circle cx="-83.6" cy="-20.9" r="2.4"/><circle cx="76.0" cy="-41.2" r="1.6"/><circle cx="-28.3" cy="81.9" r="2.0"/><circle cx="-34.5" cy="-79.7" r="2.4"/><circle cx="79.5" cy="35.5" r="1.6"/><circle cx="-82.8" cy="27.6" r="2.0"/><circle cx="42.5" cy="-76.4" r="2.4"/><circle cx="20.3" cy="85.3" r="1.6"/><circle cx="-72.8" cy="-49.3" r="2.0"/><circle cx="87.1" cy="-12.9" r="2.4"/><circle cx="-55.7" cy="68.5" r="1.6"/><circle cx="-5.2" cy="-88.4" r="2.0"/><circle cx="63.7" cy="61.8" r="2.4"/><circle cx="-88.9" cy="-2.5" r="1.6"/><circle cx="67.4" cy="-58.3" r="2.0"/><circle cx="-10.3" cy="88.7" r="2.4"/><circle cx="-52.4" cy="-72.6" r="1.6"/><circle cx="87.9" cy="18.1" r="2.0"/><circle cx="-77.2" cy="46.1" r="2.4"/><circle cx="25.9" cy="-86.3" r="1.6"/><circle cx="39.3" cy="81.3" r="2.0"/><circle cx="-84.1" cy="-33.5" r="2.4"/><circle cx="84.8" cy="-32.2" r="1.6"/><circle cx="-40.9" cy="81.2" r="2.0"/><circle cx="-24.8" cy="-87.7" r="2.4"/><circle cx="77.7" cy="48.0" r="1.6"/><circle cx="-89.9" cy="17.1" r="2.0"/><circle cx="54.9" cy="-73.5" r="2.4"/><circle cx="9.2" cy="91.5" r="1.6"/><circle cx="-68.7" cy="-61.4" r="2.0"/><circle cx="92.3" cy="-1.2" r="2.4"/><circle cx="-67.4" cy="63.4" r="1.6"/><circle cx="6.9" cy="-92.5" r="2.0"/><circle cx="57.5" cy="73.0" r="2.4"/><circle cx="-91.9" cy="-15.0" r="1.6"/><circle cx="78.1" cy="-51.1" r="2.0"/><circle cx="-23.1" cy="90.6" r="2.4"/><circle cx="-44.3" cy="-82.6" r="1.6"/><circle cx="88.6" cy="31.1" r="2.0"/><circle cx="-86.5" cy="37.0" r="2.4"/><circle cx="38.9" cy="-85.9" r="1.6"/><circle cx="29.4" cy="89.8" r="2.0"/><circle cx="-82.5" cy="-46.4" r="2.4"/><circle cx="92.4" cy="-21.6" r="1.6"/><circle cx="-53.7" cy="78.5" r="2.0"/><circle cx="-13.5" cy="-94.3" r="2.4"/><circle cx="73.8" cy="60.6" r="1.6"/><circle cx="-95.5" cy="5.2" r="2.0"/><circle cx="67.1" cy="-68.5" r="2.4"/><circle cx="-3.2" cy="96.0" r="1.6"/><circle cx="-62.6" cy="-73.1" r="2.0"/><circle cx="95.7" cy="11.6" r="2.4"/><circle cx="-78.6" cy="56.2" r="1.6"/><circle cx="20.0" cy="-94.7" r="2.0"/><circle cx="49.3" cy="83.5" r="2.4"/><circle cx="-93.0" cy="-28.3" r="1.6"/><circle cx="87.9" cy="-42.0" r="2.0"/><circle cx="-36.5" cy="90.5" r="2.4"/><circle cx="-34.3" cy="-91.5" r="1.6"/><circle cx="87.3" cy="44.4" r="2.0"/><circle cx="-94.5" cy="26.2" r="2.4"/><circle cx="52.1" cy="-83.4" r="1.6"/><circle cx="17.9" cy="96.8" r="2.0"/><circle cx="-78.8" cy="-59.4" r="2.4"/><circle cx="98.4" cy="-9.4" r="1.6"/><circle cx="-66.3" cy="73.6" r="2.0"/><circle cx="-0.8" cy="-99.2" r="2.4"/><circle cx="67.7" cy="72.8" r="1.6"/><circle cx="-99.3" cy="-7.9" r="2.0"/><circle cx="78.7" cy="-61.3" r="2.4"/><circle cx="-16.6" cy="98.6" r="1.6"/><circle cx="-54.4" cy="-84.1" r="2.0"/><circle cx="97.1" cy="25.3" r="2.4"/><circle cx="-88.8" cy="47.0" r="1.6"/><circle cx="33.8" cy="-94.9" r="2.0"/><circle cx="39.2" cy="92.9" r="2.4"/><circle cx="-91.9" cy="-42.1" r="1.6"/><circle cx="96.3" cy="-31.1" r="2.0"/><circle cx="-50.1" cy="88.2" r="2.4"/><circle cx="-22.6" cy="-99.0" r="1.6"/><circle cx="83.7" cy="57.9" r="2.0"/><circle cx="-101.0" cy="13.9" r="2.4"/><circle cx="65.2" cy="-78.6" r="1.6"/><circle cx="5.1" cy="102.2" r="2.0"/><circle cx="-72.9" cy="-72.1" r="2.4"/><circle cx="102.6" cy="3.9" r="1.6"/><circle cx="-78.4" cy="66.5" r="2.0"/><circle cx="12.9" cy="-102.2" r="2.4"/><circle cx="59.6" cy="84.2" r="1.6"/><circle cx="-101.0" cy="-21.9" r="2.0"/><circle cx="89.4" cy="-52.2" r="2.4"/><circle cx="-30.7" cy="99.1" r="1.6"/><circle cx="-44.3" cy="-94.0" r="2.0"/><circle cx="96.3" cy="39.4" r="2.4"/><circle cx="-97.8" cy="36.1" r="1.6"/><circle cx="47.8" cy="-92.8" r="2.0"/><circle cx="27.5" cy="100.9" r="2.4"/></g></g></svg>
+<p id="splash-t">Подождите, приложение загружается<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+</div>
+<script>
+(function () {
+  var he = false, p = document.getElementById("splash-t");
+  try { he = /:owner$/.test(localStorage.getItem("role") || ""); } catch (e) {}
+  if (he) { p.firstChild.data = "רק רגע, טוען"; p.dir = "rtl"; }
+  window.splashSlow = setTimeout(function () {
+    p.textContent = he ? "הטעינה נמשכת יותר מהרגיל. כדאי לבדוק את האינטרנט" : "Загрузка идёт дольше обычного. Проверьте интернет";
+  }, 12000);
+})();
+</script>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
@@ -260,7 +295,7 @@ const store = {
 /* ---------- טקסטים ---------- */
 const T = {
   ru: {
-    hello: "Моя карта", exit: "Выйти", left: "Осталось на карте", about: "примерно", add: "Записать покупку", atm: "Снятие в банкомате", mode: (c, s) => `Сейчас за границей. Валюта: ${c} (${s})`, curNow: (c, s) => `Теперь суммы записываются в новой валюте: ${c} (${s})`, curIs: (c, s) => `Валюта: ${c} (${s})`, atmQ: "Сколько снято?", atmTip: "Потом покупки за эти наличные записывать не нужно.",
+    hello: "Моя карта", exit: "Выйти", left: "Осталось на карте", about: "примерно", add: "Записать покупку", atm: "Снятие в банкомате", mode: c => `Можно записывать в валюте: ${c}`, curNow: c => `Теперь суммы записываются в валюте: ${c}`, cur: "Валюта", atmQ: "Сколько снято?", atmTip: "Потом покупки за эти наличные записывать не нужно.",
     waitSum: s => `Ждёт подтверждения: ${s}`, history: "Покупки и пополнения",
     empty: "Здесь появятся покупки и снятия наличных.",
     wait: "Ожидает подтверждения", ok: "Подтверждено", unsent: "Отправится, когда появится интернет",
@@ -277,8 +312,8 @@ const T = {
   he: {
     hello: "הכרטיס", exit: "יציאה", left: "נשאר בכרטיס", about: "בערך",
     waitSum: s => `כולל ניכוי משוער של ${s} שממתינים לאישור`, noRate: c => `יש הוצאות ממתינות שעוד לא נוכו, כי חסר שער: ${c}`,
-    modeOff: "מצב חו״ל: כבוי", modeOn: c => `מצב חו״ל: ${c}`, tMode: "מצב חו״ל", modeSw: "מצב חו״ל פעיל", modeWhich: "באיזה מטבע משלמים?", modeRate: u => `כמה שקלים הם ${u}?`,
-    modeKnown: r => `השער הידוע: ${r}. אפשר להשאיר ריק`, modeNeed: "משמש לחישוב המשוער, עד האישור", badRate: "צריך להזין שער בשקלים, למשל 3.70", modeTip: "כשהמצב כבוי, הסכומים נרשמים בגריבנות.",
+    modeOff: "מצב חו״ל: כבוי", modeOn: c => `מצב חו״ל: ${c}`, tMode: "מצב חו״ל", modeSw: "מצב חו״ל פעיל", modeRate: u => `כמה שקלים הם ${u}?`, cur: "מטבע", modeNone: "צריך לבחור לפחות מטבע אחד", modeAdd: "הוספת מטבע", modeFind: "שם או קוד, למשל זלוטי או PLN", modeNo: "לא נמצא מטבע כזה", modeDel: "הסרה", modeFirst: "המטבע הראשון ברשימה הוא ברירת המחדל.",
+    modeKnown: r => `השער הידוע: ${r}. אפשר להשאיר ריק`, modeNeed: "משמש לחישוב המשוער, עד האישור", badRate: c => `חסר שער תקין: ${c}`, modeTip: "כשהמצב כבוי, הסכומים נרשמים בגריבנות.",
     addExp: "רישום הוצאה", addInc: "רישום הכנסה", atm: "משיכה מבנקומט", fix: "תיקון יתרה",
     waiting: n => n === 1 ? "הוצאה אחת ממתינה לאישור שלך" : `${n} הוצאות ממתינות לאישור שלך`, approve: "אישור",
     month: "יצא מהכרטיס החודש", fees: "עמלות החודש", feesAll: "עמלות בסך הכול",
@@ -301,18 +336,31 @@ let L = "ru", t = T.ru, role = null;
 const setLang = l => { L = l; t = T[l]; document.documentElement.lang = l; document.documentElement.dir = l === "he" ? "rtl" : "ltr"; document.title = role ? t.app : t.login; };
 
 /* ---------- מטבעות ---------- */
-// unit: הכמות שלפיה מציגים ומזינים שער (1000 פורינט = כך וכך שקלים)
-const CUR = {
-  UAH: { sym: "₴", unit: 100, he: "גריבנה", ru: "гривна" }, EUR: { sym: "€", unit: 1, he: "יורו", ru: "евро" },
-  HUF: { sym: "Ft", unit: 1000, he: "פורינט", ru: "форинт" }, USD: { sym: "$", unit: 1, he: "דולר", ru: "доллар" },
-  GBP: { sym: "£", unit: 1, he: "פאונד", ru: "фунт" }, PLN: { sym: "zł", unit: 1, he: "זלוטי", ru: "злотый" },
-  CZK: { sym: "Kč", unit: 100, he: "קורונה צ׳כית", ru: "чешская крона" }, RON: { sym: "lei", unit: 1, he: "ליי רומני", ru: "румынский лей" },
-  CHF: { sym: "CHF", unit: 1, he: "פרנק שוויצרי", ru: "франк" }, TRY: { sym: "₺", unit: 100, he: "לירה טורקית", ru: "турецкая лира" }
-};
+// לכל מטבע: סימן, שם, ו-unit שהוא הכמות שלפיה מציגים ומזינים שער (1000 פורינט = כך וכך שקלים)
 const HOME = "UAH";
-let S = null; // ההגדרות המשותפות: המטבע הפעיל והשערים שהוזנו
-const curOf = e => CUR[e?.cur] ? e.cur : HOME;
-const active = () => CUR[S?.cur] ? S.cur : HOME;
+const SHORT = {
+  UAH: ["₴", "גריבנה", "гривна"], ILS: ["₪", "שקל", "шекель"], EUR: ["€", "יורו", "евро"], HUF: ["Ft", "פורינט", "форинт"], USD: ["$", "דולר", "доллар"],
+  GBP: ["£", "פאונד", "фунт"], PLN: ["zł", "זלוטי", "злотый"], CZK: ["Kč", "קורונה צ׳כית", "чешская крона"], RON: ["lei", "ליי רומני", "румынский лей"],
+  CHF: ["CHF", "פרנק שוויצרי", "швейцарский франк"], TRY: ["₺", "לירה טורקית", "турецкая лира"], GEL: ["₾", "לארי גאורגי", "грузинский лари"]
+};
+const POPULAR = ["EUR", "HUF", "USD", "PLN", "GBP", "CZK", "RON", "TRY", "CHF", "GEL"];
+const UNITS = { 100: "UAH CZK JPY RSD INR RUB THB PHP TRY TWD BDT EGP KGS MKD ALL DZD KES ISK HTG NPR AFN MZN ETB GMD LRD NIO DOP UYU", 1000: "HUF KRW CLP AMD PKR NGN KZT LKR YER CRC RWF BIF DJF XAF XOF XPF JMD ARS SDG KMF AOA GYD SSP", 10000: "IDR VND IRR UZS LAK KHR MMK GNF PYG UGX TZS MGA COP LBP IQD SYP MNT MWK SOS CDF" };
+const CODES = "AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW".split(" ");
+const isCode = c => /^[A-Z]{3}$/.test(c || "");
+const cache = {};
+function info(c) {
+  if (cache[c]) return cache[c];
+  const name = l => { try { return new Intl.DisplayNames(l, { type: "currency" }).of(c) || c; } catch { return c; } };
+  const sign = () => { try { return new Intl.NumberFormat("en", { style: "currency", currency: c }).formatToParts(1).find(p => p.type === "currency").value; } catch { return c; } };
+  const [sym, he, ru] = SHORT[c] || [sign(), name("he"), name("ru")];
+  return cache[c] = { sym, he, ru, all: [c, sym, he, ru, name("he"), name("ru"), name("en")].join(" ").toLowerCase(), unit: Number(Object.keys(UNITS).find(u => UNITS[u].includes(c))) || 1 };
+}
+let S = null; // ההגדרות המשותפות: המטבעות הפעילים והשערים שהוזנו
+const curOf = e => isCode(e?.cur) ? e.cur : HOME;
+// המטבעות הפעילים, הראשון הוא הראשי. כשמצב חו״ל כבוי: רק גריבנה
+const active = () => { const a = (S?.curs || [S?.cur]).filter(isCode); return a.length ? a : [HOME]; };
+const isAbroad = () => active().join() !== HOME;
+const names = () => active().map(c => L === "he" ? info(c).he : `${info(c).ru} (${info(c).sym})`).join(", ");
 
 /* ---------- עזרים ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -321,8 +369,9 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const fmt = (n, dec) => new Intl.NumberFormat(L === "he" ? "en-US" : "ru-RU", { minimumFractionDigits: dec ?? (Number.isInteger(r2(n)) ? 0 : 2), maximumFractionDigits: dec ?? 2 }).format(Math.abs(n) < .005 ? 0 : n).replace("-", "−");
 const ils = (n, dec) => L === "he" ? `${n < -.004 ? "−" : ""}₪${fmt(Math.abs(n), dec)}` : `${fmt(n, dec)} ₪`;
-const fx = (n, cur, dec) => `${fmt(n, dec)} ${CUR[cur].sym}`;
-const rateText = (r, cur) => `${fx(CUR[cur].unit, cur)} = ${ils(r * CUR[cur].unit)}`;
+const fx = (n, cur, dec) => `${fmt(n, dec)} ${info(cur).sym}`;
+const rateText = (r, cur) => { const v = r * info(cur).unit; return `${fx(info(cur).unit, cur)} = ${v < 1 ? `₪${Number(v.toPrecision(3))}` : ils(v)}`; };
+const parseRate = x => { const v = String(x).trim().replace(",", "."); return /^\d+(\.\d{1,8})?$/.test(v) ? Number(v) : NaN; };
 const num = s => `<span class="num" dir="ltr">${s}</span>`;
 const parse = s => { const v = String(s).replace(/[\s\u00a0\u202f]/g, "").replace(/,(?=\d{3}(\D|$))(?=.*\.)/g, "").replace(",", "."); return /^\d+(\.\d{1,2})?$/.test(v) ? Number(v) : NaN; };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -349,9 +398,9 @@ function compute(list) {
   // השער המשוער לכל מטבע: החדש מבין השער שהזנת והתנועה האחרונה עם שני הסכומים
   const rates = {};
   const offer = (cur, v, at) => { if (v > 0 && (!rates[cur] || at >= rates[cur].at)) rates[cur] = { v, at }; };
-  for (const [cur, r] of Object.entries(S?.rates || {})) if (CUR[cur]) offer(cur, r.v, r.at);
+  for (const [cur, r] of Object.entries(S?.rates || {})) if (isCode(cur)) offer(cur, r.v, r.at);
   for (const e of done) if (e.type !== "adjust" && e.ils > 0 && e.uah > 0) offer(curOf(e), e.ils / e.uah, e.approvedAt || e.createdAt);
-  const rateOf = cur => rates[cur]?.v || null;
+  const rateOf = cur => cur === "ILS" ? 1 : rates[cur]?.v || null;
   // "חמנייה מלאה" = היתרה מיד אחרי ההכנסה האחרונה
   let bal = 0, full = 0;
   for (const e of done) { bal += signed(e); if (e.type === "income" || bal > full) full = bal; }
@@ -362,7 +411,7 @@ function compute(list) {
   const left = r2(bal - held), missing = Object.keys(waits).filter(c => !rateOf(c));
   const m = iso(new Date()).slice(0, 7), exp = done.filter(e => e.type === "expense"), sum = (a, k) => r2(a.reduce((s, e) => s + (e[k] || 0), 0));
   const mon = exp.filter(e => e.day.startsWith(m));
-  return { bal, left, full, rateOf, rate: rateOf(active()), waiting, waits, held, missing, monthIls: sum(mon, "ils"), monthFee: sum(mon, "fee"), allFee: sum(exp, "fee") };
+  return { bal, left, full, rateOf, waiting, waits, held, missing, monthIls: sum(mon, "ils"), monthFee: sum(mon, "fee"), allFee: sum(exp, "fee") };
 }
 
 /* ---------- החמנייה: כל עלה כותרת הוא חלק מהכסף ---------- */
@@ -377,7 +426,7 @@ function flowerSVG(withText) {
       <g fill="#3c8f58">${ring(N, (i, a) => `<path transform="rotate(${a + 9})" d="M-13-96C-12-122-4-136 0-142 4-136 12-122 13-96Z"/>`)}</g>
       <g fill="#f7b500" stroke="#d08e00" stroke-width="1.5">${ring(N, (i, a) => `<g class="fall"><g transform="rotate(${a})"><path class="petal gone" d="M-11-92C-27-126-18-160 0-181 18-160 27-126 11-92Z"/></g></g>`)}</g>
       <circle r="110" fill="#43261a"/><g fill="#8a5a2e">${seeds}</g><circle r="78" fill="#43261a"/>
-      ${withText ? `<g id="fl-t"><text class="balance-label" y="-30"></text><text class="balance" y="16"></text><text class="balance-sub" y="46"></text></g>` : ""}
+      ${withText ? `<g id="fl-t"><text class="balance-label" y="-30"></text><text class="balance" y="16"></text><text class="balance-sub"></text><text class="balance-sub"></text></g>` : ""}
     </g></svg>`;
 }
 let shown = null; // מצב הפרח האחרון, כדי להנפיש רק מה שהשתנה
@@ -399,14 +448,15 @@ function drawFlower(c) {
     } else if (!was && on && !calm) { p.style.transitionDelay = `${(first ? i : N - i) * 45}ms`; requestAnimationFrame(() => requestAnimationFrame(set)); setTimeout(() => p.style.transitionDelay = "", 1800); }
     else set();
   });
-  const lab = $(".balance-label", svg), big = $(".balance", svg), sub = $(".balance-sub", svg);
+  const lab = $(".balance-label", svg), big = $(".balance", svg), subs = svg.querySelectorAll(".balance-sub");
   lab.textContent = t.left;
   const approx = c.held > 0 ? "≈ " : "";
   const put = v => {
     const s = approx + ils(v, approx ? 0 : undefined); big.textContent = s;
     big.style.fontSize = `${Math.min(46, 250 / s.length)}px`;
   };
-  sub.textContent = c.rate ? `≈ ${fx(Math.round(c.left / c.rate), active(), 0)}` : "";
+  const lines = active().filter(x => x !== "ILS" && c.rateOf(x)).slice(0, 2).map(x => `≈ ${fx(Math.round(c.left / c.rateOf(x)), x, 0)}`);
+  subs.forEach((el, i) => { el.textContent = lines[i] || ""; el.setAttribute("y", lines.length > 1 ? 40 + i * 21 : 46); });
   const from = shown ? shown.left : 0, start = performance.now(), my = drawFlower.run = (drawFlower.run || 0) + 1;
   if (calm || from === c.left) put(c.left);
   else (function step(now) {
@@ -469,10 +519,10 @@ function render(next) {
   const w = $("#wait");
   const sums = Object.entries(C.waits).map(([c, v]) => num(fx(v, c))).join(" + ");
   w.hidden = !sums;
-  w.innerHTML = !sums ? "" : role === "owner" && C.missing.length ? t.noRate(C.missing.map(c => CUR[c].he).join(", ")) : t.waitSum(sums);
-  const m = $("#mode"), abroad = active() !== HOME;
-  if (role === "owner") m.textContent = abroad ? t.modeOn(CUR[active()].he) : t.modeOff;
-  else { m.hidden = !abroad; m.textContent = t.mode(CUR[active()].ru, CUR[active()].sym); }
+  w.innerHTML = !sums ? "" : role === "owner" && C.missing.length ? t.noRate(C.missing.map(c => info(c).he).join(", ")) : t.waitSum(sums);
+  const m = $("#mode");
+  if (role === "owner") m.textContent = isAbroad() ? t.modeOn(names()) : t.modeOff;
+  else { m.hidden = !isAbroad(); m.textContent = t.mode(names()); }
   $("#hist").innerHTML = historyHTML(role === "owner" ? list.filter(e => e.status === "approved") : list, flashed, role === "owner" ? "button" : "div");
   if (role === "owner") {
     $("#pend").innerHTML = C.waiting.length ? `<div class="waiting"><h2>${t.waiting(C.waiting.length)}</h2>${C.waiting.map(e =>
@@ -517,11 +567,20 @@ const head = s => `<div class="dhead"><h2>${s}</h2><button type="button" class="
 const money = (name, sym, v, cls = "", focus) => `<span class="money ${cls}" style="--sym:${sym.length}"><input class="in" name="${name}" inputmode="decimal" autocomplete="off" value="${v ?? ""}" ${focus ? "data-focus" : ""}><i aria-hidden="true">${sym}</i></span>`;
 const chips = cur => `<fieldset><legend>${t.on}</legend><div class="chips">${Object.entries(t.cats).filter(([k]) => k !== "cash").map(([k, v]) => `<label><input type="radio" name="cat" value="${k}" ${k === cur ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></fieldset>`;
 
+// בורר מטבע בטופס, מוצג רק כשיש יותר ממטבע אחד
+const curField = (opts, cur) => opts.length < 2 ? "" : role === "owner"
+  ? `<label class="field">${t.cur}<select class="in" name="cur">${opts.map(c => `<option value="${c}" ${c === cur ? "selected" : ""}>${esc(info(c).he)} ${esc(info(c).sym)}</option>`).join("")}</select></label>`
+  : `<fieldset><legend>${t.cur}</legend><div class="chips">${opts.map(c => `<label><input type="radio" name="cur" value="${c}" ${c === cur ? "checked" : ""}><span>${esc(info(c).ru)} ${esc(info(c).sym)}</span></label>`).join("")}</div></fieldset>`;
+const setSym = (f, cur) => { const m = f.uah.closest(".money"); m.style.setProperty("--sym", info(cur).sym.length); $("i", m).textContent = info(cur).sym; };
+
 function memberSheet(atm) {
-  const cur = active();
-  const q = atm ? t.atmQ : t.q;
-  sheet(`${head(q)}<label aria-label="${q}">${money("uah", CUR[cur].sym, "", "huge", true)}</label>${cur !== HOME ? `<p class="hint">${t.curIs(CUR[cur].ru, CUR[cur].sym)}</p>` : ""}<p class="err" role="alert"></p>${atm ? `<p class="hint">${t.atmTip}</p>` : chips("food")}
+  const opts = active(), q = atm ? t.atmQ : t.q;
+  // מתחילים מהמטבע שבו נרשמה ההוצאה האחרונה
+  const last = curOf(list.filter(e => e.by === "member").sort((a, b) => b.createdAt - a.createdAt)[0]);
+  let cur = opts.includes(last) ? last : opts[0];
+  sheet(`${head(q)}${curField(opts, cur)}<label aria-label="${q}">${money("uah", info(cur).sym, "", "huge", true)}</label><p class="err" role="alert"></p>${atm ? `<p class="hint">${t.atmTip}</p>` : chips("food")}
     <label class="field">${t.note}<input class="in" name="note" maxlength="200" autocomplete="off"></label><button class="main-btn">${t.save}</button>`, (f, d) => {
+    f.onchange = ev => { if (ev.target.name === "cur") { cur = ev.target.value; setSym(f, cur); f.uah.focus(); } };
     f.onsubmit = ev => {
       ev.preventDefault();
       const v = parse(f.uah.value);
@@ -533,9 +592,10 @@ function memberSheet(atm) {
 }
 
 function ownerSheet(type, e, atm = e?.cat === "cash") {
-  const approving = e?.status === "pending", exp = type === "expense", adj = type === "adjust", cur = e ? curOf(e) : active(), known = C.rateOf(cur);
+  const approving = e?.status === "pending", exp = type === "expense", adj = type === "adjust", opts = [...new Set([...(e ? [curOf(e)] : []), ...active()])];
+  let cur = opts[0];
   sheet(`${head(approving ? t.tApprove : e ? t.tEdit : atm ? t.atm : exp ? t.addExp : t.addInc)}
-    ${adj ? "" : `<div class="two"><label class="field">${t.ils}${money("ils", "₪", e?.ils, "", true)}</label><label class="field">${t.foreign(CUR[cur].he)}${money("uah", CUR[cur].sym, e?.uah)}</label></div><p class="hint"></p>`}
+    ${adj ? "" : `${curField(opts, cur)}<div class="two"><label class="field">${t.ils}${money("ils", "₪", e?.ils, "", true)}</label><label class="field"><span id="fl">${t.foreign(info(cur).he)}</span>${money("uah", info(cur).sym, e?.uah)}</label></div><p class="hint"></p>`}
     ${exp ? `<div class="two"><label class="field">${t.fee}${money("fee", "₪", e?.fee)}<small>${t.feeHint}</small></label>` : `<div class="two">`}
     <label class="field">${t.day}<input class="in" type="date" name="day" value="${esc(e?.day || iso(new Date()))}" required></label></div>
     ${exp && !atm ? chips(e?.cat || "food") : ""}
@@ -543,10 +603,11 @@ function ownerSheet(type, e, atm = e?.cat === "cash") {
     <p class="err" role="alert"></p><button class="main-btn">${approving ? t.approve : t.save}</button>${e ? `<button type="button" class="quiet del">${t.del}</button>` : ""}`, (f, d) => {
     const hint = () => {
       if (adj) return;
-      const a = parse(f.ils.value), b = parse(f.uah.value), h = $(".hint", f);
+      const a = parse(f.ils.value), b = parse(f.uah.value), h = $(".hint", f), known = C.rateOf(cur);
       h.textContent = a > 0 && b > 0 ? t.rate(rateText(a / b, cur)) : b > 0 && !f.ils.value && known ? t.est(ils(b * known, 0)) : "";
     };
     f.oninput = hint; hint();
+    f.onchange = ev => { if (ev.target.name === "cur") { cur = ev.target.value; setSym(f, cur); $("#fl", f).textContent = t.foreign(info(cur).he); hint(); } };
     f.onsubmit = ev => {
       ev.preventDefault();
       const err = (m, el) => { $(".err", f).textContent = m; el.focus(); };
@@ -554,12 +615,13 @@ function ownerSheet(type, e, atm = e?.cat === "cash") {
       if (!adj) {
         x.ils = parse(f.ils.value); if (!(x.ils > 0)) return err(t.badIls, f.ils);
         x.uah = f.uah.value.trim() ? parse(f.uah.value) : null; if (x.uah !== null && !(x.uah > 0)) return err(t.badUah, f.uah);
+        if (e ? cur !== curOf(e) : cur !== HOME) x.cur = cur;
         x.note = f.note.value.trim(); x.cat = atm ? "cash" : exp ? f.cat.value : "";
       }
       if (exp) { x.fee = f.fee.value.trim() ? parse(f.fee.value) : null; if (x.fee !== null && !(x.fee <= x.ils)) return err(t.badFee, f.fee); }
       d.close();
       if (e) send(store.update(e.id, x, approving), approving ? t.approvedT : t.saved);
-      else { for (const k of ["uah", "fee"]) if (x[k] == null) delete x[k]; send(store.add({ type, status: "approved", by: "owner", ...x, ...(cur !== HOME && { cur }) }), t.saved); }
+      else { for (const k of ["uah", "fee"]) if (x[k] == null) delete x[k]; send(store.add({ type, status: "approved", by: "owner", ...x }), t.saved); }
     };
     const del = $(".del", f);
     if (del) del.onclick = () => { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = t.del2; return; } d.close(); send(store.remove(e.id), t.deleted); };
@@ -579,26 +641,48 @@ function fixSheet() {
 }
 
 function modeSheet() {
-  const now = active(), pick = now === HOME ? "EUR" : now;
-  sheet(`${head(t.tMode)}<label class="switch"><input type="checkbox" name="on" ${now !== HOME ? "checked" : ""}><i aria-hidden="true"></i>${t.modeSw}</label>
-    <div id="mbox"><fieldset><legend>${t.modeWhich}</legend><div class="chips">${Object.entries(CUR).filter(([k]) => k !== HOME).map(([k, c]) => `<label><input type="radio" name="cur" value="${k}" ${k === pick ? "checked" : ""}><span>${c.he} <bdi>${c.sym}</bdi></span></label>`).join("")}</div></fieldset>
-    <label class="field"><span id="mq"></span>${money("rate", "₪")}<small id="mh"></small></label></div>
+  let sel = isAbroad() ? active() : [];
+  const typed = {};
+  sheet(`${head(t.tMode)}<label class="switch"><input type="checkbox" name="on" ${isAbroad() ? "checked" : ""}><i aria-hidden="true"></i>${t.modeSw}</label>
+    <div id="mbox"><div id="msel"></div>
+      <label class="field">${t.modeAdd}<input class="in" name="find" type="search" autocomplete="off" placeholder="${t.modeFind}"></label><div class="chips" id="mres"></div></div>
     <p class="hint" id="mtip">${t.modeTip}</p><p class="err" role="alert"></p><button class="main-btn">${t.save}</button>`, (f, d) => {
-    const draw = () => {
-      const c = f.cur.value, known = C.rateOf(c);
-      $("#mbox", f).hidden = !f.on.checked; $("#mtip", f).hidden = f.on.checked;
-      $("#mq", f).innerHTML = t.modeRate(num(fx(CUR[c].unit, c))); $("#mh", f).innerHTML = known ? t.modeKnown(num(rateText(known, c))) : t.modeNeed;
+    const err = m => { $(".err", f).textContent = m; };
+    const results = () => {
+      const q = f.find.value.trim().toLowerCase(), free = c => !sel.includes(c);
+      const hit = q ? CODES.filter(c => free(c) && info(c).all.includes(q)).sort((a, b) => (b.toLowerCase() === q) - (a.toLowerCase() === q) || POPULAR.includes(b) - POPULAR.includes(a)).slice(0, 12) : POPULAR.filter(free);
+      $("#mres", f).innerHTML = hit.map(c => `<button type="button" data-pick="${c}">${esc(info(c).he)} <bdi>${esc(info(c).sym)}</bdi></button>`).join("") || `<p class="hint">${t.modeNo}</p>`;
     };
-    f.onchange = ev => { if (ev.target.name === "cur") f.rate.value = ""; $(".err", f).textContent = ""; draw(); }; draw();
+    const draw = () => {
+      $("#mbox", f).hidden = !f.on.checked; $("#mtip", f).hidden = f.on.checked;
+      $("#msel", f).innerHTML = sel.map(c => {
+        const known = C.rateOf(c);
+        return `<div class="mrow"><div class="dhead"><b>${esc(info(c).he)} <bdi>${esc(info(c).sym)}</bdi></b><button type="button" class="quiet" data-drop="${c}" aria-label="${t.modeDel}: ${esc(info(c).he)}">${t.modeDel}</button></div>${c === "ILS" ? "" :
+          `<label class="field"><span>${t.modeRate(num(esc(fx(info(c).unit, c))))}</span>${money("rate_" + c, "₪", esc(typed[c] || ""))}<small>${known ? t.modeKnown(num(esc(rateText(known, c)))) : t.modeNeed}</small></label>`}</div>`;
+      }).join("") + (sel.length > 1 ? `<p class="hint">${t.modeFirst}</p>` : "");
+      results();
+    };
+    draw();
+    f.oninput = ev => { err(""); if (ev.target.name === "find") results(); else if (ev.target.name.startsWith("rate_")) typed[ev.target.name.slice(5)] = ev.target.value; };
+    f.onchange = ev => { if (ev.target.name === "on") draw(); };
+    f.onclick = ev => {
+      const k = ev.target.closest("button")?.dataset || {};
+      if (k.pick) { sel.push(k.pick); f.find.value = ""; err(""); draw(); f.elements["rate_" + k.pick]?.focus(); }
+      if (k.drop) { sel = sel.filter(c => c !== k.drop); draw(); }
+    };
+    // Enter בחיפוש בוחר את התוצאה הראשונה ולא שומר את הטופס
+    f.find.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); if (f.find.value.trim()) $("[data-pick]", f)?.click(); } };
     f.onsubmit = ev => {
       ev.preventDefault();
-      const x = { cur: f.on.checked ? f.cur.value : HOME };
-      if (f.on.checked) {
-        const raw = f.rate.value.trim(), v = parse(raw);
-        if (raw ? !(v > 0) : !C.rateOf(x.cur)) { $(".err", f).textContent = t.badRate; f.rate.focus(); return; }
-        if (raw) x.rates = { [x.cur]: { v: v / CUR[x.cur].unit, at: Date.now() } };
+      const on = f.on.checked, rates = {};
+      if (on && !sel.length) return err(t.modeNone);
+      for (const c of on ? sel : []) {
+        const raw = (typed[c] || "").trim(), v = parseRate(raw);
+        if (raw ? !(v > 0) : !C.rateOf(c)) { err(t.badRate(info(c).he)); f.elements["rate_" + c]?.focus(); return; }
+        if (raw) rates[c] = { v: v / info(c).unit, at: Date.now() };
       }
-      d.close(); send(store.saveSettings(x), t.saved);
+      const curs = on ? sel : [HOME];
+      d.close(); send(store.saveSettings({ curs, cur: curs[0], ...(Object.keys(rates).length && { rates }) }), t.saved);
     };
   });
 }
@@ -617,24 +701,26 @@ root.addEventListener("click", ev => {
   else if ("mode" in k) modeSheet();
   else if (k.edit) { const e = list.find(x => x.id === k.edit); if (e) ownerSheet(e.type, e); }
 });
-root.innerHTML = '<div class="load"></div>';
+// מסך הטעינה נשאר עד שהנתונים מוכנים, ולפחות עד שהחמנייה פורחת
+const bloomed = new Promise(r => setTimeout(r, calm ? 0 : Math.max(0, 2100 - performance.now())));
+const hideSplash = () => { clearTimeout(window.splashSlow); const el = $("#splash"); if (el) { el.classList.add("bye"); setTimeout(() => el.remove(), 600); } };
 setLang(/^(he|iw)/.test(navigator.language) ? "he" : "ru");
 store.onUser(r => {
   if (stop) { stop(); stop = null; }
   document.querySelectorAll("dialog").forEach(d => d.close()); $("#toast").classList.remove("on");
   role = r; list = null; C = null;
-  if (!r) { setLang(/^(he|iw)/.test(navigator.language) ? "he" : "ru"); loginScreen(); return; }
+  if (!r) { setLang(/^(he|iw)/.test(navigator.language) ? "he" : "ru"); bloomed.then(() => { if (!role) { loginScreen(); hideSplash(); } }); return; }
   setLang(r === "owner" ? "he" : "ru"); frame();
   // מציגים רק אחרי שגם התנועות וגם ההגדרות הגיעו
-  let latest = null; S = null;
-  const show = () => { if (latest && S) render(latest); };
+  let latest = null, live = true; S = null;
+  const show = () => bloomed.then(() => { if (live && latest && S) { render(latest); hideSplash(); } });
   const off1 = store.watchSettings(x => {
-    const was = S && active(); S = x; show();
-    if (r === "member" && was && was !== active()) toast(t.curNow(CUR[active()].ru, CUR[active()].sym));
+    const was = S && active().join(); S = x; show();
+    if (r === "member" && was && was !== active().join()) toast(t.curNow(names()));
   }, e => { console.error(e.code); S = {}; show(); });
-  const off2 = store.watch(l => { latest = l; show(); }, e => { console.error(e.code); toast(t.noread); });
-  stop = () => { off1(); off2(); };
-}, e => { console.error(e.code); loginScreen(); toast(t.noread); });
+  const off2 = store.watch(l => { latest = l; show(); }, e => { console.error(e.code); hideSplash(); toast(t.noread); });
+  stop = () => { live = false; off1(); off2(); };
+}, e => { console.error(e.code); loginScreen(); hideSplash(); toast(t.noread); });
 </script>
 </body>
 </html>
