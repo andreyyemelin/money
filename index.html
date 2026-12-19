@@ -450,12 +450,16 @@ function drawFlower(c) {
   });
   const lab = $(".balance-label", svg), big = $(".balance", svg), subs = svg.querySelectorAll(".balance-sub");
   lab.textContent = t.left;
-  const approx = c.held > 0 ? "≈ " : "";
+  const tilde = c.held > 0 ? "≈ " : "", main = active()[0];
+  // במסך השני הסכום הגדול הוא במטבע המקומי והשקלים בקטן מתחתיו. במסך הניהול השקלים ראשיים
+  const local = role === "member" && main !== "ILS" ? c.rateOf(main) : null;
+  const inCur = (v, x) => fx(Math.round(v / c.rateOf(x)), x, 0);
   const put = v => {
-    const s = approx + ils(v, approx ? 0 : undefined); big.textContent = s;
-    big.style.fontSize = `${Math.min(46, 250 / s.length)}px`;
+    const s = local ? `≈ ${inCur(v, main)}` : tilde + ils(v, tilde ? 0 : undefined); big.textContent = s;
+    big.style.fontSize = `${Math.min(46, (local ? 285 : 250) / s.length)}px`;
   };
-  const lines = active().filter(x => x !== "ILS" && c.rateOf(x)).slice(0, 2).map(x => `≈ ${fx(Math.round(c.left / c.rateOf(x)), x, 0)}`);
+  const others = active().filter(x => x !== "ILS" && c.rateOf(x)).map(x => `≈ ${inCur(c.left, x)}`);
+  const lines = (local ? [tilde + ils(c.left, tilde ? 0 : undefined), ...others.slice(1)] : others).slice(0, 2);
   subs.forEach((el, i) => { el.textContent = lines[i] || ""; el.setAttribute("y", lines.length > 1 ? 40 + i * 21 : 46); });
   const from = shown ? shown.left : 0, start = performance.now(), my = drawFlower.run = (drawFlower.run || 0) + 1;
   if (calm || from === c.left) put(c.left);
@@ -472,7 +476,7 @@ const title = e => e.type === "income" ? (e.note || t.income) : e.type === "adju
 function rowHTML(e, flash, tag) {
   const pos = e.type === "income" || (e.type === "adjust" && e.ils > 0), sign = pos ? "+" : "−", a = Math.abs(e.ils || 0);
   const u = e.uah ? sign + fx(e.uah, curOf(e)) : "", s = e.status === "approved" ? sign + ils(a) : "";
-  const [one, two] = role === "member" && e.type === "expense" ? (u ? [u, s] : [s, ""]) : (s ? [s, u] : [u, ""]);
+  const [one, two] = role === "member" ? (u ? [u, s] : [s, ""]) : (s ? [s, u] : [u, ""]);
   const st = e.unsent && role === "member" ? `<span class="status wait">${ICON.wait}${t.unsent}</span>`
     : e.status === "pending" ? `<span class="status wait">${ICON.wait}${t.wait}</span>`
     : e.type === "expense" ? `<span class="status">${ICON.ok}${t.ok}</span>` : "<span></span>";
