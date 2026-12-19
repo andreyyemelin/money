@@ -123,9 +123,21 @@ form { display: grid; gap: 18px; padding: 24px 22px calc(24px + env(safe-area-in
 .money { position: relative; display: block; direction: ltr; }
 .money .in { padding-inline-end: 46px; font-weight: 700; font-size: 24px; font-variant-numeric: tabular-nums; }
 .money i { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 600; font-size: 24px; color: var(--soft); }
-.money.huge .in { font-size: 46px; min-height: 88px; padding-inline-end: 70px; }
+.money .in { padding-right: calc(30px + var(--sym, 1) * 16px); }
+.money.huge .in { font-size: 46px; min-height: 88px; padding-right: calc(40px + var(--sym, 1) * 28px); }
 .money.huge i { font-size: 42px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+[hidden] { display: none !important; }
+#mbox { display: grid; gap: 18px; }
+#mtip { margin-top: 0; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; }
+.switch { display: flex; align-items: center; gap: 14px; min-height: 48px; font-size: 20px; font-weight: 500; position: relative; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.switch i { flex: none; width: 60px; height: 34px; border-radius: 17px; background: #7b92a3; position: relative; transition: background .2s; }
+.switch i::after { content: ""; position: absolute; top: 4px; inset-inline-start: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: inset-inline-start .2s; }
+.switch input:checked + i { background: var(--leaf); }
+.switch input:checked + i::after { inset-inline-start: 30px; }
+.switch input:focus-visible + i { outline: 3px solid var(--petal); outline-offset: 2px; }
 .hint { font-size: 16px; color: var(--soft); min-height: 1.45em; margin-top: -8px; }
 fieldset { border: 0; padding: 0; min-width: 0; }
 legend { font-size: 17px; font-weight: 500; padding: 0 0 8px; }
@@ -167,7 +179,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDocFromServer,
-  onSnapshot, addDoc, updateDoc, deleteDoc, serverTimestamp, deleteField, terminate, clearIndexedDbPersistence
+  onSnapshot, addDoc, updateDoc, deleteDoc, serverTimestamp, deleteField, terminate, clearIndexedDbPersistence, setDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const app = initializeApp({
@@ -228,6 +240,8 @@ const store = {
       }));
     }, onError);
   },
+  watchSettings: (cb, onError) => onSnapshot(doc(db, "settings", "app"), d => cb(d.exists() ? d.data() : {}), onError),
+  saveSettings: x => setDoc(doc(db, "settings", "app"), x, { merge: true }),
   add(e) {
     const x = { ...e, createdAt: serverTimestamp() };
     if (e.status === "approved") x.approvedAt = serverTimestamp();
@@ -246,7 +260,7 @@ const store = {
 /* ---------- טקסטים ---------- */
 const T = {
   ru: {
-    hello: "Моя карта", exit: "Выйти", left: "Осталось на карте", about: "примерно", add: "Записать покупку", atm: "Снятие в банкомате", atmQ: "Сколько снято?", atmTip: "Потом покупки за эти наличные записывать не нужно.",
+    hello: "Моя карта", exit: "Выйти", left: "Осталось на карте", about: "примерно", add: "Записать покупку", atm: "Снятие в банкомате", mode: (c, s) => `Сейчас за границей. Валюта: ${c} (${s})`, curNow: (c, s) => `Теперь суммы записываются в новой валюте: ${c} (${s})`, curIs: (c, s) => `Валюта: ${c} (${s})`, atmQ: "Сколько снято?", atmTip: "Потом покупки за эти наличные записывать не нужно.",
     waitSum: s => `Ждёт подтверждения: ${s}`, history: "Покупки и пополнения",
     empty: "Здесь появятся покупки и снятия наличных.",
     wait: "Ожидает подтверждения", ok: "Подтверждено", unsent: "Отправится, когда появится интернет",
@@ -262,18 +276,20 @@ const T = {
   },
   he: {
     hello: "הכרטיס", exit: "יציאה", left: "נשאר בכרטיס", about: "בערך",
-    waitSum: s => `כולל ניכוי משוער של ${s} שממתינים לאישור`, noRate: "כדי לנכות הוצאות ממתינות, רשום קודם הכנסה או הוצאה עם שני הסכומים.",
+    waitSum: s => `כולל ניכוי משוער של ${s} שממתינים לאישור`, noRate: c => `יש הוצאות ממתינות שעוד לא נוכו, כי חסר שער: ${c}`,
+    modeOff: "מצב חו״ל: כבוי", modeOn: c => `מצב חו״ל: ${c}`, tMode: "מצב חו״ל", modeSw: "מצב חו״ל פעיל", modeWhich: "באיזה מטבע משלמים?", modeRate: u => `כמה שקלים הם ${u}?`,
+    modeKnown: r => `השער הידוע: ${r}. אפשר להשאיר ריק`, modeNeed: "משמש לחישוב המשוער, עד האישור", badRate: "צריך להזין שער בשקלים, למשל 3.70", modeTip: "כשהמצב כבוי, הסכומים נרשמים בגריבנות.",
     addExp: "רישום הוצאה", addInc: "רישום הכנסה", atm: "משיכה מבנקומט", fix: "תיקון יתרה",
     waiting: n => n === 1 ? "הוצאה אחת ממתינה לאישור שלך" : `${n} הוצאות ממתינות לאישור שלך`, approve: "אישור",
     month: "יצא מהכרטיס החודש", fees: "עמלות החודש", feesAll: "עמלות בסך הכול",
     history: "כל התנועות", empty: "עוד אין תנועות. התחל ברישום הכנסה עם הסכום שיש עכשיו בכרטיס.",
     wait: "ממתין לאישור", ok: "מאושר", unsent: "יישלח כשיחזור האינטרנט", income: "הכנסה", adjust: "תיקון יתרה",
-    today: "היום", yesterday: "אתמול", ils: "סכום בשקלים", uah: "סכום בגריבנות", fee: "מתוכו עמלה", feeHint: "לא חובה",
+    today: "היום", yesterday: "אתמול", ils: "סכום בשקלים", foreign: c => `סכום ב${c}`, fee: "מתוכו עמלה", feeHint: "לא חובה",
     day: "תאריך", on: "על מה?", note: "הערה", noteHint: "ההערה מוצגת גם במסך השני", save: "שמירה", del: "מחיקה", del2: "ללחוץ שוב כדי למחוק לצמיתות",
     close: "סגירה", tApprove: "אישור הוצאה", tEdit: "עריכה", tFix: "תיקון יתרה", real: "כמה יש עכשיו בכרטיס?",
     fixHint: a => `באתר רשום ${a}. ההפרש יירשם כתיקון.`, same: "זו כבר היתרה שרשומה באתר",
-    est: a => `לפי השער האחרון שהזנת יוצא בערך ${a}`, rate: r => `השער שיוצא: שקל אחד = ${r} גריבנות`,
-    badIls: "צריך להזין סכום בשקלים, למשל 42.50", badUah: "הסכום בגריבנות לא תקין", badFee: "העמלה לא תקינה או גדולה מהסכום",
+    est: a => `לפי השער האחרון שהזנת יוצא בערך ${a}`, rate: r => `השער שיוצא: ${r}`,
+    badIls: "צריך להזין סכום בשקלים, למשל 42.50", badUah: "הסכום במטבע השני לא תקין", badFee: "העמלה לא תקינה או גדולה מהסכום",
     saved: "נשמר", approvedT: "ההוצאה אושרה", deleted: "נמחק", newWait: a => `נרשמה הוצאה חדשה: ${a}`,
     fail: "השמירה לא הצליחה. כדאי לבדוק את החיבור ולנסות שוב.", waitNet: "יש רישומים שעוד לא נשלחו. צריך להתחבר לאינטרנט ואז לצאת.", denied: "למשתמש הזה אין גישה.", noread: "הנתונים לא נטענו. בדוק את האינטרנט ושחוקי Firestore פורסמו.",
     login: "כניסה", app: "הכרטיס", user: "שם משתמש", pass: "סיסמה", enter: "כניסה", other: "Русский",
@@ -284,6 +300,20 @@ const T = {
 let L = "ru", t = T.ru, role = null;
 const setLang = l => { L = l; t = T[l]; document.documentElement.lang = l; document.documentElement.dir = l === "he" ? "rtl" : "ltr"; document.title = role ? t.app : t.login; };
 
+/* ---------- מטבעות ---------- */
+// unit: הכמות שלפיה מציגים ומזינים שער (1000 פורינט = כך וכך שקלים)
+const CUR = {
+  UAH: { sym: "₴", unit: 100, he: "גריבנה", ru: "гривна" }, EUR: { sym: "€", unit: 1, he: "יורו", ru: "евро" },
+  HUF: { sym: "Ft", unit: 1000, he: "פורינט", ru: "форинт" }, USD: { sym: "$", unit: 1, he: "דולר", ru: "доллар" },
+  GBP: { sym: "£", unit: 1, he: "פאונד", ru: "фунт" }, PLN: { sym: "zł", unit: 1, he: "זלוטי", ru: "злотый" },
+  CZK: { sym: "Kč", unit: 100, he: "קורונה צ׳כית", ru: "чешская крона" }, RON: { sym: "lei", unit: 1, he: "ליי רומני", ru: "румынский лей" },
+  CHF: { sym: "CHF", unit: 1, he: "פרנק שוויצרי", ru: "франк" }, TRY: { sym: "₺", unit: 100, he: "לירה טורקית", ru: "турецкая лира" }
+};
+const HOME = "UAH";
+let S = null; // ההגדרות המשותפות: המטבע הפעיל והשערים שהוזנו
+const curOf = e => CUR[e?.cur] ? e.cur : HOME;
+const active = () => CUR[S?.cur] ? S.cur : HOME;
+
 /* ---------- עזרים ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const root = $("#app");
@@ -291,7 +321,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const fmt = (n, dec) => new Intl.NumberFormat(L === "he" ? "en-US" : "ru-RU", { minimumFractionDigits: dec ?? (Number.isInteger(r2(n)) ? 0 : 2), maximumFractionDigits: dec ?? 2 }).format(Math.abs(n) < .005 ? 0 : n).replace("-", "−");
 const ils = (n, dec) => L === "he" ? `${n < -.004 ? "−" : ""}₪${fmt(Math.abs(n), dec)}` : `${fmt(n, dec)} ₪`;
-const uah = (n, dec) => `${fmt(n, dec)} ₴`;
+const fx = (n, cur, dec) => `${fmt(n, dec)} ${CUR[cur].sym}`;
+const rateText = (r, cur) => `${fx(CUR[cur].unit, cur)} = ${ils(r * CUR[cur].unit)}`;
 const num = s => `<span class="num" dir="ltr">${s}</span>`;
 const parse = s => { const v = String(s).replace(/[\s\u00a0\u202f]/g, "").replace(/,(?=\d{3}(\D|$))(?=.*\.)/g, "").replace(",", "."); return /^\d+(\.\d{1,2})?$/.test(v) ? Number(v) : NaN; };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -315,18 +346,23 @@ function compute(list) {
   const signed = e => e.type === "expense" ? -(e.ils || 0) : (e.ils || 0);
   const done = list.filter(e => e.status === "approved").sort((a, b) => a.day.localeCompare(b.day) || a.createdAt - b.createdAt);
   const waiting = list.filter(e => e.status === "pending").sort((a, b) => a.createdAt - b.createdAt);
-  // השער המשוער: התנועה האחרונה שבה הוזנו גם שקלים וגם גריבנות
-  const last = done.filter(e => e.type !== "adjust" && e.ils > 0 && e.uah > 0).sort((a, b) => (b.approvedAt || b.createdAt) - (a.approvedAt || a.createdAt))[0];
-  const rate = last ? last.ils / last.uah : null;
+  // השער המשוער לכל מטבע: החדש מבין השער שהזנת והתנועה האחרונה עם שני הסכומים
+  const rates = {};
+  const offer = (cur, v, at) => { if (v > 0 && (!rates[cur] || at >= rates[cur].at)) rates[cur] = { v, at }; };
+  for (const [cur, r] of Object.entries(S?.rates || {})) if (CUR[cur]) offer(cur, r.v, r.at);
+  for (const e of done) if (e.type !== "adjust" && e.ils > 0 && e.uah > 0) offer(curOf(e), e.ils / e.uah, e.approvedAt || e.createdAt);
+  const rateOf = cur => rates[cur]?.v || null;
   // "חמנייה מלאה" = היתרה מיד אחרי ההכנסה האחרונה
   let bal = 0, full = 0;
   for (const e of done) { bal += signed(e); if (e.type === "income" || bal > full) full = bal; }
   bal = r2(bal);
-  const waitUah = r2(waiting.reduce((s, e) => s + (e.uah || 0), 0));
-  const left = r2(bal - (rate ? waitUah * rate : 0));
+  const waits = {};
+  for (const e of waiting) waits[curOf(e)] = r2((waits[curOf(e)] || 0) + (e.uah || 0));
+  const held = Object.entries(waits).reduce((s, [c, v]) => s + v * (rateOf(c) || 0), 0);
+  const left = r2(bal - held), missing = Object.keys(waits).filter(c => !rateOf(c));
   const m = iso(new Date()).slice(0, 7), exp = done.filter(e => e.type === "expense"), sum = (a, k) => r2(a.reduce((s, e) => s + (e[k] || 0), 0));
   const mon = exp.filter(e => e.day.startsWith(m));
-  return { bal, left, full, rate, waiting, waitUah, monthIls: sum(mon, "ils"), monthFee: sum(mon, "fee"), allFee: sum(exp, "fee") };
+  return { bal, left, full, rateOf, rate: rateOf(active()), waiting, waits, held, missing, monthIls: sum(mon, "ils"), monthFee: sum(mon, "fee"), allFee: sum(exp, "fee") };
 }
 
 /* ---------- החמנייה: כל עלה כותרת הוא חלק מהכסף ---------- */
@@ -365,12 +401,12 @@ function drawFlower(c) {
   });
   const lab = $(".balance-label", svg), big = $(".balance", svg), sub = $(".balance-sub", svg);
   lab.textContent = t.left;
-  const approx = c.rate && c.waitUah > 0 ? "≈ " : "";
+  const approx = c.held > 0 ? "≈ " : "";
   const put = v => {
     const s = approx + ils(v, approx ? 0 : undefined); big.textContent = s;
     big.style.fontSize = `${Math.min(46, 250 / s.length)}px`;
   };
-  sub.textContent = c.rate ? `≈ ${uah(Math.round(c.left / c.rate), 0)}` : "";
+  sub.textContent = c.rate ? `≈ ${fx(Math.round(c.left / c.rate), active(), 0)}` : "";
   const from = shown ? shown.left : 0, start = performance.now(), my = drawFlower.run = (drawFlower.run || 0) + 1;
   if (calm || from === c.left) put(c.left);
   else (function step(now) {
@@ -385,7 +421,7 @@ function drawFlower(c) {
 const title = e => e.type === "income" ? (e.note || t.income) : e.type === "adjust" ? t.adjust : (e.note && (!e.cat || e.cat === "other") ? e.note : [t.cats[e.cat] || t.cats.other, e.note].filter(Boolean).join(": "));
 function rowHTML(e, flash, tag) {
   const pos = e.type === "income" || (e.type === "adjust" && e.ils > 0), sign = pos ? "+" : "−", a = Math.abs(e.ils || 0);
-  const u = e.uah ? sign + uah(e.uah) : "", s = e.status === "approved" ? sign + ils(a) : "";
+  const u = e.uah ? sign + fx(e.uah, curOf(e)) : "", s = e.status === "approved" ? sign + ils(a) : "";
   const [one, two] = role === "member" && e.type === "expense" ? (u ? [u, s] : [s, ""]) : (s ? [s, u] : [u, ""]);
   const st = e.unsent && role === "member" ? `<span class="status wait">${ICON.wait}${t.unsent}</span>`
     : e.status === "pending" ? `<span class="status wait">${ICON.wait}${t.wait}</span>`
@@ -411,13 +447,13 @@ function frame() {
   if (role === "member") root.innerHTML = `<main><section class="scene">
       <header class="top"><h1>${t.hello}</h1><button class="quiet" data-exit>${t.exit}</button></header>
       ${flowerSVG(true)}
-      <div class="hill"><div class="hill-in"><button class="main-btn" data-add>${t.add}</button><button class="main-btn alt" data-atm>${t.atm}</button><p id="wait" hidden></p></div></div>
+      <div class="hill"><div class="hill-in"><button class="main-btn" data-add>${t.add}</button><button class="main-btn alt" data-atm>${t.atm}</button><p id="mode" hidden></p><p id="wait" hidden></p></div></div>
     </section><section class="list"><h2>${t.history}</h2><div id="hist"></div></section></main>`;
   else root.innerHTML = `<main class="owner"><section class="scene">
       <header class="top"><h1>${t.hello}</h1><button class="quiet" data-exit>${t.exit}</button></header>
       ${flowerSVG(true)}
       <div class="hill"><div class="hill-in"><p id="wait" hidden></p><div class="owner-btns"><button class="main-btn" data-new="expense">${t.addExp}</button><button class="main-btn" data-new="income">${t.addInc}</button><button class="main-btn alt" data-atm>${t.atm}</button></div>
-      <button class="quiet" data-fix>${t.fix}</button></div></div>
+      <div class="links"><button class="quiet" id="mode" data-mode></button><button class="quiet" data-fix>${t.fix}</button></div></div></div>
     </section><section class="list"><div id="pend"></div><div class="sums" id="sums"></div><h2>${t.history}</h2><div id="hist"></div></section></main>`;
 }
 
@@ -426,17 +462,21 @@ function render(next) {
   list = next; C = compute(list);
   if (prev) for (const e of list) {
     const p = prev.get(e.id);
-    if (p?.status === "pending" && e.status === "approved") { flashed.add(e.id); if (role === "member") toast(t.approved(uah(e.uah || 0), ils(e.ils))); }
-    if (!p) { flashed.add(e.id); if (role === "member" && e.type === "income") toast(t.topup(ils(e.ils))); if (role === "owner" && e.status === "pending") toast(t.newWait(uah(e.uah))); }
+    if (p?.status === "pending" && e.status === "approved") { flashed.add(e.id); if (role === "member") toast(t.approved(fx(e.uah || 0, curOf(e)), ils(e.ils))); }
+    if (!p) { flashed.add(e.id); if (role === "member" && e.type === "income") toast(t.topup(ils(e.ils))); if (role === "owner" && e.status === "pending") toast(t.newWait(fx(e.uah, curOf(e)))); }
   }
   drawFlower(C);
   const w = $("#wait");
-  w.hidden = !C.waitUah;
-  w.innerHTML = C.waitUah ? (role === "owner" && !C.rate ? t.noRate : t.waitSum(num(uah(C.waitUah)))) : "";
+  const sums = Object.entries(C.waits).map(([c, v]) => num(fx(v, c))).join(" + ");
+  w.hidden = !sums;
+  w.innerHTML = !sums ? "" : role === "owner" && C.missing.length ? t.noRate(C.missing.map(c => CUR[c].he).join(", ")) : t.waitSum(sums);
+  const m = $("#mode"), abroad = active() !== HOME;
+  if (role === "owner") m.textContent = abroad ? t.modeOn(CUR[active()].he) : t.modeOff;
+  else { m.hidden = !abroad; m.textContent = t.mode(CUR[active()].ru, CUR[active()].sym); }
   $("#hist").innerHTML = historyHTML(role === "owner" ? list.filter(e => e.status === "approved") : list, flashed, role === "owner" ? "button" : "div");
   if (role === "owner") {
     $("#pend").innerHTML = C.waiting.length ? `<div class="waiting"><h2>${t.waiting(C.waiting.length)}</h2>${C.waiting.map(e =>
-      `<div class="wrow"><div><b>${num(uah(e.uah))}</b><small>${esc(title(e))}, ${dayName(e.day)}</small></div><button class="ok-btn" data-edit="${esc(e.id)}">${t.approve}</button></div>`).join("")}</div>` : "";
+      `<div class="wrow"><div><b>${num(fx(e.uah, curOf(e)))}</b><small>${esc(title(e))}, ${dayName(e.day)}</small></div><button class="ok-btn" data-edit="${esc(e.id)}">${t.approve}</button></div>`).join("")}</div>` : "";
     $("#sums").innerHTML = `<div>${t.month}<b>${num(ils(C.monthIls))}</b></div><div>${t.fees}<b>${num(ils(C.monthFee))}</b></div><div>${t.feesAll}<b>${num(ils(C.allFee))}</b></div>`;
     document.title = (C.waiting.length ? `(${C.waiting.length}) ` : "") + t.app;
   }
@@ -474,27 +514,28 @@ function sheet(html, setup) {
 // לא מחכים לשרת: בלי קליטה הרישום נשמר בטלפון ונשלח אחר כך
 const send = (p, msg) => { p.catch(e => { console.error(e); toast(t.fail); }); toast(msg); };
 const head = s => `<div class="dhead"><h2>${s}</h2><button type="button" class="quiet" data-close>${t.close}</button></div>`;
-const money = (name, sym, v, cls = "", focus) => `<span class="money ${cls}"><input class="in" name="${name}" inputmode="decimal" autocomplete="off" value="${v ?? ""}" ${focus ? "data-focus" : ""}><i aria-hidden="true">${sym}</i></span>`;
+const money = (name, sym, v, cls = "", focus) => `<span class="money ${cls}" style="--sym:${sym.length}"><input class="in" name="${name}" inputmode="decimal" autocomplete="off" value="${v ?? ""}" ${focus ? "data-focus" : ""}><i aria-hidden="true">${sym}</i></span>`;
 const chips = cur => `<fieldset><legend>${t.on}</legend><div class="chips">${Object.entries(t.cats).filter(([k]) => k !== "cash").map(([k, v]) => `<label><input type="radio" name="cat" value="${k}" ${k === cur ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></fieldset>`;
 
 function memberSheet(atm) {
+  const cur = active();
   const q = atm ? t.atmQ : t.q;
-  sheet(`${head(q)}<label aria-label="${q}">${money("uah", "₴", "", "huge", true)}</label><p class="err" role="alert"></p>${atm ? `<p class="hint">${t.atmTip}</p>` : chips("food")}
+  sheet(`${head(q)}<label aria-label="${q}">${money("uah", CUR[cur].sym, "", "huge", true)}</label>${cur !== HOME ? `<p class="hint">${t.curIs(CUR[cur].ru, CUR[cur].sym)}</p>` : ""}<p class="err" role="alert"></p>${atm ? `<p class="hint">${t.atmTip}</p>` : chips("food")}
     <label class="field">${t.note}<input class="in" name="note" maxlength="200" autocomplete="off"></label><button class="main-btn">${t.save}</button>`, (f, d) => {
     f.onsubmit = ev => {
       ev.preventDefault();
       const v = parse(f.uah.value);
       if (!(v > 0 && v < 1e7)) { $(".err", f).textContent = t.bad; f.uah.focus(); return; }
       d.close();
-      send(store.add({ type: "expense", status: "pending", by: "member", uah: v, cat: atm ? "cash" : f.cat.value || "other", note: f.note.value.trim(), day: iso(new Date()) }), t.saved);
+      send(store.add({ type: "expense", status: "pending", by: "member", uah: v, cat: atm ? "cash" : f.cat.value || "other", note: f.note.value.trim(), day: iso(new Date()), ...(cur !== HOME && { cur }) }), t.saved);
     };
   });
 }
 
 function ownerSheet(type, e, atm = e?.cat === "cash") {
-  const approving = e?.status === "pending", exp = type === "expense", adj = type === "adjust";
+  const approving = e?.status === "pending", exp = type === "expense", adj = type === "adjust", cur = e ? curOf(e) : active(), known = C.rateOf(cur);
   sheet(`${head(approving ? t.tApprove : e ? t.tEdit : atm ? t.atm : exp ? t.addExp : t.addInc)}
-    ${adj ? "" : `<div class="two"><label class="field">${t.ils}${money("ils", "₪", e?.ils, "", true)}</label><label class="field">${t.uah}${money("uah", "₴", e?.uah)}</label></div><p class="hint"></p>`}
+    ${adj ? "" : `<div class="two"><label class="field">${t.ils}${money("ils", "₪", e?.ils, "", true)}</label><label class="field">${t.foreign(CUR[cur].he)}${money("uah", CUR[cur].sym, e?.uah)}</label></div><p class="hint"></p>`}
     ${exp ? `<div class="two"><label class="field">${t.fee}${money("fee", "₪", e?.fee)}<small>${t.feeHint}</small></label>` : `<div class="two">`}
     <label class="field">${t.day}<input class="in" type="date" name="day" value="${esc(e?.day || iso(new Date()))}" required></label></div>
     ${exp && !atm ? chips(e?.cat || "food") : ""}
@@ -503,7 +544,7 @@ function ownerSheet(type, e, atm = e?.cat === "cash") {
     const hint = () => {
       if (adj) return;
       const a = parse(f.ils.value), b = parse(f.uah.value), h = $(".hint", f);
-      h.textContent = a > 0 && b > 0 ? t.rate(fmt(b / a, 2)) : b > 0 && !f.ils.value && C.rate ? t.est(ils(b * C.rate, 0)) : "";
+      h.textContent = a > 0 && b > 0 ? t.rate(rateText(a / b, cur)) : b > 0 && !f.ils.value && known ? t.est(ils(b * known, 0)) : "";
     };
     f.oninput = hint; hint();
     f.onsubmit = ev => {
@@ -518,7 +559,7 @@ function ownerSheet(type, e, atm = e?.cat === "cash") {
       if (exp) { x.fee = f.fee.value.trim() ? parse(f.fee.value) : null; if (x.fee !== null && !(x.fee <= x.ils)) return err(t.badFee, f.fee); }
       d.close();
       if (e) send(store.update(e.id, x, approving), approving ? t.approvedT : t.saved);
-      else { for (const k of ["uah", "fee"]) if (x[k] == null) delete x[k]; send(store.add({ type, status: "approved", by: "owner", ...x }), t.saved); }
+      else { for (const k of ["uah", "fee"]) if (x[k] == null) delete x[k]; send(store.add({ type, status: "approved", by: "owner", ...x, ...(cur !== HOME && { cur }) }), t.saved); }
     };
     const del = $(".del", f);
     if (del) del.onclick = () => { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = t.del2; return; } d.close(); send(store.remove(e.id), t.deleted); };
@@ -537,6 +578,31 @@ function fixSheet() {
   });
 }
 
+function modeSheet() {
+  const now = active(), pick = now === HOME ? "EUR" : now;
+  sheet(`${head(t.tMode)}<label class="switch"><input type="checkbox" name="on" ${now !== HOME ? "checked" : ""}><i aria-hidden="true"></i>${t.modeSw}</label>
+    <div id="mbox"><fieldset><legend>${t.modeWhich}</legend><div class="chips">${Object.entries(CUR).filter(([k]) => k !== HOME).map(([k, c]) => `<label><input type="radio" name="cur" value="${k}" ${k === pick ? "checked" : ""}><span>${c.he} <bdi>${c.sym}</bdi></span></label>`).join("")}</div></fieldset>
+    <label class="field"><span id="mq"></span>${money("rate", "₪")}<small id="mh"></small></label></div>
+    <p class="hint" id="mtip">${t.modeTip}</p><p class="err" role="alert"></p><button class="main-btn">${t.save}</button>`, (f, d) => {
+    const draw = () => {
+      const c = f.cur.value, known = C.rateOf(c);
+      $("#mbox", f).hidden = !f.on.checked; $("#mtip", f).hidden = f.on.checked;
+      $("#mq", f).innerHTML = t.modeRate(num(fx(CUR[c].unit, c))); $("#mh", f).innerHTML = known ? t.modeKnown(num(rateText(known, c))) : t.modeNeed;
+    };
+    f.onchange = ev => { if (ev.target.name === "cur") f.rate.value = ""; $(".err", f).textContent = ""; draw(); }; draw();
+    f.onsubmit = ev => {
+      ev.preventDefault();
+      const x = { cur: f.on.checked ? f.cur.value : HOME };
+      if (f.on.checked) {
+        const raw = f.rate.value.trim(), v = parse(raw);
+        if (raw ? !(v > 0) : !C.rateOf(x.cur)) { $(".err", f).textContent = t.badRate; f.rate.focus(); return; }
+        if (raw) x.rates = { [x.cur]: { v: v / CUR[x.cur].unit, at: Date.now() } };
+      }
+      d.close(); send(store.saveSettings(x), t.saved);
+    };
+  });
+}
+
 /* ---------- התחלה ---------- */
 root.addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
@@ -548,6 +614,7 @@ root.addEventListener("click", ev => {
   else if ("atm" in k) role === "owner" ? ownerSheet("expense", null, true) : memberSheet(true);
   else if (k.new) ownerSheet(k.new);
   else if ("fix" in k) fixSheet();
+  else if ("mode" in k) modeSheet();
   else if (k.edit) { const e = list.find(x => x.id === k.edit); if (e) ownerSheet(e.type, e); }
 });
 root.innerHTML = '<div class="load"></div>';
@@ -558,7 +625,15 @@ store.onUser(r => {
   role = r; list = null; C = null;
   if (!r) { setLang(/^(he|iw)/.test(navigator.language) ? "he" : "ru"); loginScreen(); return; }
   setLang(r === "owner" ? "he" : "ru"); frame();
-  stop = store.watch(render, e => { console.error(e.code); toast(t.noread); });
+  // מציגים רק אחרי שגם התנועות וגם ההגדרות הגיעו
+  let latest = null; S = null;
+  const show = () => { if (latest && S) render(latest); };
+  const off1 = store.watchSettings(x => {
+    const was = S && active(); S = x; show();
+    if (r === "member" && was && was !== active()) toast(t.curNow(CUR[active()].ru, CUR[active()].sym));
+  }, e => { console.error(e.code); S = {}; show(); });
+  const off2 = store.watch(l => { latest = l; show(); }, e => { console.error(e.code); toast(t.noread); });
+  stop = () => { off1(); off2(); };
 }, e => { console.error(e.code); loginScreen(); toast(t.noread); });
 </script>
 </body>
